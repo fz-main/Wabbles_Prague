@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wabbles — Crêperie & Café | Praha</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold: #c9a84c;
+  --gold2: #f0cf7a;
+  --cream: #fdf6ec;
+  --dark: #0e0a04;
+  --brown: #3b1f0a;
+  --mid: #7a5230;
+  --light-brown: #c4956a;
+  --white: #fff9f2;
+  --accent: #e8451a;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--dark);
+  color:var(--cream);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+.cursor{
+  position:fixed;width:12px;height:12px;background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+  transition:transform .1s,width .3s,height .3s,background .3s;
+}
+.cursor-follower{
+  position:fixed;width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9998;transform:translate(-50%,-50%);
+  transition:transform .18s ease,width .3s,height .3s;
+  opacity:.6;
+}
+body:hover .cursor{opacity:1;}
+
+/* ─── LOADER ─── */
+#loader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--dark);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .7s ease,transform .7s ease;
+}
+#loader.hidden{opacity:0;transform:scale(1.04);pointer-events:none;}
+.loader-logo{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,8vw,7rem);
+  font-weight:900;
+  letter-spacing:-2px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold),var(--light-brown));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:logoFade 2.5s ease forwards;
+  position:relative;
+}
+.loader-logo::after{
+  content:'';position:absolute;bottom:-8px;left:0;width:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:lineExpand 1.2s 0.6s ease forwards;
+}
+@keyframes logoFade{0%{opacity:0;letter-spacing:30px}60%{opacity:1;letter-spacing:-2px}100%{opacity:1}}
+@keyframes lineExpand{0%{width:0;left:50%}100%{width:100%;left:0}}
+.loader-sub{
+  font-size:.9rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--mid);margin-top:16px;
+  animation:fadeUp .8s 0.8s both;
+}
+.loader-bar{
+  width:200px;height:1px;background:rgba(201,168,76,.2);margin-top:40px;overflow:hidden;
+  animation:fadeUp .8s 1s both;
+}
+.loader-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));
+  animation:barFill 1.8s 1s ease forwards;width:0;
+}
+@keyframes barFill{to{width:100%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:20px 5vw;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,padding .4s;
+}
+nav.scrolled{
+  background:rgba(14,10,4,.92);backdrop-filter:blur(20px);
+  padding:14px 5vw;border-bottom:1px solid rgba(201,168,76,.15);
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.6rem;font-weight:900;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;letter-spacing:-1px;
+}
+.nav-links{display:flex;gap:32px;list-style:none;align-items:center;}
+.nav-links a{
+  color:var(--cream);text-decoration:none;font-size:.88rem;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  position:relative;padding-bottom:4px;transition:color .3s;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;left:0;width:0;height:1px;
+  background:var(--gold);transition:width .3s;
+}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+
+/* LANG SWITCHER */
+.lang-switcher{display:flex;gap:8px;align-items:center;}
+.lang-btn{
+  background:none;border:1px solid rgba(201,168,76,.3);
+  color:rgba(253,246,236,.5);font-size:.75rem;letter-spacing:.1em;
+  text-transform:uppercase;padding:4px 10px;border-radius:2px;
+  cursor:none;transition:all .25s;font-family:'DM Sans',sans-serif;
+}
+.lang-btn.active,.lang-btn:hover{
+  background:var(--gold);color:var(--dark);border-color:var(--gold);
+}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:none;padding:4px;}
+.hamburger span{width:24px;height:2px;background:var(--cream);transition:all .3s;display:block;}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+
+.mobile-menu{
+  position:fixed;inset:0;background:rgba(14,10,4,.98);z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+}
+.mobile-menu.open{opacity:1;pointer-events:all;}
+.mobile-menu a{
+  font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;
+  color:var(--cream);text-decoration:none;transition:color .3s;
+}
+.mobile-menu a:hover{color:var(--gold);}
+
+/* ─── HERO ─── */
+#hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;text-align:center;padding:100px 5vw 60px;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,.12) 0%, transparent 70%),
+             radial-gradient(ellipse 40% 40% at 10% 80%, rgba(232,69,26,.07) 0%, transparent 60%),
+             radial-gradient(ellipse 50% 50% at 90% 20%, rgba(201,168,76,.06) 0%, transparent 60%),
+             var(--dark);
+}
+.hero-particles{position:absolute;inset:0;pointer-events:none;}
+.particle{
+  position:absolute;width:2px;height:2px;background:var(--gold);border-radius:50%;
+  animation:particleFloat linear infinite;opacity:0;
+}
+@keyframes particleFloat{
+  0%{transform:translateY(100vh) translateX(0);opacity:0}
+  10%{opacity:.6}
+  90%{opacity:.3}
+  100%{transform:translateY(-100px) translateX(60px);opacity:0}
+}
+.hero-content{position:relative;z-index:2;}
+.hero-tag{
+  display:inline-block;font-size:.75rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(201,168,76,.4);padding:8px 20px;border-radius:2px;
+  margin-bottom:32px;animation:fadeUp .8s 2.6s both;
+}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3.5rem,10vw,9rem);
+  font-weight:900;line-height:.9;letter-spacing:-3px;
+  animation:heroReveal 1s 2.8s both;
+}
+.hero-title .line{display:block;overflow:hidden;}
+.hero-title .word{
+  display:inline-block;animation:wordSlide .8s ease both;
+}
+.hero-title .t1{animation-delay:2.8s;}
+.hero-title .t2{animation-delay:3.0s;}
+.hero-title .gradient-word{
+  background:linear-gradient(135deg,var(--gold2) 0%,var(--gold) 50%,var(--light-brown) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+@keyframes wordSlide{from{opacity:0;transform:translateY(110%)}to{opacity:1;transform:none}}
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.3rem);color:var(--light-brown);
+  max-width:500px;margin:24px auto 0;font-weight:300;line-height:1.7;
+  animation:fadeUp .8s 3.4s both;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:12px;margin-top:48px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:var(--dark);font-weight:700;font-size:.9rem;letter-spacing:.1em;
+  text-transform:uppercase;text-decoration:none;padding:18px 40px;
+  border-radius:2px;animation:fadeUp .8s 3.6s both;
+  transition:transform .3s,box-shadow .3s;
+}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 20px 60px rgba(201,168,76,.35);}
+.hero-cta svg{transition:transform .3s;}
+.hero-cta:hover svg{transform:translateX(6px);}
+
+.hero-scroll{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:fadeUp .8s 4s both;
+}
+.scroll-line{width:1px;height:60px;background:linear-gradient(180deg,var(--gold),transparent);animation:scrollBounce 2s ease-in-out infinite;}
+@keyframes scrollBounce{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}
+.scroll-text{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mid);}
+
+/* ─── FLOATING WAFFLES BG ─── */
+.waffle-bg{
+  position:absolute;top:0;right:-100px;width:500px;height:100%;
+  opacity:.04;pointer-events:none;animation:waffleDrift 12s ease-in-out infinite alternate;
+}
+@keyframes waffleDrift{from{transform:translateY(-20px) rotate(-5deg)}to{transform:translateY(20px) rotate(5deg)}}
+
+/* ─── SECTIONS ─── */
+section{padding:clamp(80px,12vw,160px) 5vw;}
+.section-label{
+  font-size:.72rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;display:block;
+}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,4rem);
+  font-weight:900;line-height:1.05;
+}
+.gradient-text{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.section-divider{
+  width:60px;height:2px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  margin:24px 0;
+}
+
+/* ─── ABOUT / INTRO ─── */
+#about{
+  background:linear-gradient(180deg,var(--dark) 0%, rgba(59,31,10,.4) 100%);
+  position:relative;overflow:hidden;
+}
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  max-width:1200px;margin:0 auto;
+}
+.about-visual{
+  position:relative;
+}
+.about-card-big{
+  width:100%;aspect-ratio:4/5;border-radius:4px;overflow:hidden;
+  background:linear-gradient(145deg,rgba(201,168,76,.15),rgba(59,31,10,.8));
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(201,168,76,.2);position:relative;
+}
+.waffle-icon-big{font-size:clamp(6rem,12vw,10rem);filter:drop-shadow(0 0 40px rgba(201,168,76,.4));animation:iconSpin 20s linear infinite;}
+@keyframes iconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.about-badge{
+  position:absolute;bottom:-20px;right:-20px;width:120px;height:120px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--dark);font-weight:700;box-shadow:0 20px 60px rgba(201,168,76,.4);
+  animation:badgePulse 3s ease-in-out infinite;
+}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.badge-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;line-height:1;}
+.badge-txt{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;}
+.about-text{padding:20px 0;}
+.about-text p{color:rgba(253,246,236,.7);line-height:1.8;font-size:1.05rem;margin-bottom:20px;}
+.about-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;
+}
+.stat-box{
+  text-align:center;padding:20px;border:1px solid rgba(201,168,76,.15);border-radius:4px;
+  background:rgba(201,168,76,.05);transition:all .3s;
+}
+.stat-box:hover{border-color:var(--gold);background:rgba(201,168,76,.1);transform:translateY(-4px);}
+.stat-num{
+  font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-top:4px;}
+
+/* ─── ADVANTAGES ─── */
+#advantages{background:var(--dark);}
+.adv-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;max-width:1200px;margin:60px auto 0;
+}
+.adv-card{
+  padding:40px 32px;border:1px solid rgba(201,168,76,.12);border-radius:4px;
+  background:linear-gradient(145deg,rgba(201,168,76,.04),rgba(59,31,10,.15));
+  position:relative;overflow:hidden;transition:all .4s;cursor:none;
+  group:true;
+}
+.adv-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,.08),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.adv-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-8px);box-shadow:0 40px 80px rgba(0,0,0,.5);}
+.adv-card:hover::before{opacity:1;}
+.adv-num{
+  font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;
+  background:linear-gradient(135deg,rgba(201,168,76,.15),transparent);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  position:absolute;top:16px;right:24px;line-height:1;
+}
+.adv-icon{font-size:2.5rem;margin-bottom:20px;display:block;}
+.adv-title{
+  font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;
+  color:var(--cream);margin-bottom:12px;
+}
+.adv-desc{color:rgba(253,246,236,.6);line-height:1.7;font-size:.95rem;}
+
+/* ─── MENU / SERVICES ─── */
+#menu{
+  background:linear-gradient(180deg,var(--dark),rgba(59,31,10,.3));
+  position:relative;
+}
+.menu-tabs{
+  display:flex;gap:4px;margin-bottom:48px;flex-wrap:wrap;
+}
+.tab-btn{
+  background:none;border:1px solid rgba(201,168,76,.2);
+  color:rgba(253,246,236,.5);padding:12px 24px;border-radius:2px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:none;transition:all .3s;
+}
+.tab-btn.active{background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:700;}
+.tab-btn:hover:not(.active){border-color:rgba(201,168,76,.5);color:var(--cream);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.menu-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:20px;max-width:1200px;
+}
+.menu-item{
+  display:flex;align-items:flex-start;gap:16px;padding:24px;
+  border:1px solid rgba(201,168,76,.1);border-radius:4px;
+  background:rgba(201,168,76,.03);transition:all .3s;
+}
+.menu-item:hover{border-color:rgba(201,168,76,.35);background:rgba(201,168,76,.07);transform:translateX(6px);}
+.menu-item-icon{font-size:2rem;flex-shrink:0;line-height:1;}
+.menu-item-name{
+  font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--cream);
+}
+.menu-item-desc{font-size:.85rem;color:rgba(253,246,236,.55);line-height:1.6;margin-top:4px;}
+.menu-item-price{
+  font-size:1rem;font-weight:700;color:var(--gold);margin-top:8px;
+  font-family:'Playfair Display',serif;
+}
+
+/* ─── ASSORTMENT SHOWCASE ─── */
+#assortment{background:var(--dark);}
+.assort-header{max-width:1200px;margin:0 auto 60px;}
+.cards-showcase{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  max-width:1200px;margin:0 auto;
+}
+.showcase-card{
+  aspect-ratio:3/4;border-radius:4px;overflow:hidden;position:relative;cursor:none;
+  border:1px solid rgba(201,168,76,.1);
+  transition:transform .5s cubic-bezier(.25,.1,.25,1);
+}
+.showcase-card:hover{transform:scale(1.04) translateY(-8px);z-index:2;}
+.showcase-card-bg{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:5rem;
+  transition:transform .6s ease;
+  position:relative;
+}
+.showcase-card:hover .showcase-card-bg{transform:scale(1.1);}
+.sc1{background:linear-gradient(145deg,#2d1a0a,#5c2e0c);}
+.sc2{background:linear-gradient(145deg,#0a1a2d,#0c2d4a);}
+.sc3{background:linear-gradient(145deg,#1a2d0a,#2d5c0c);}
+.sc4{background:linear-gradient(145deg,#2d0a1a,#4a0c2d);}
+.showcase-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(14,10,4,.95) 0%,rgba(14,10,4,.4) 50%,transparent 100%);
+  padding:24px 20px;display:flex;flex-direction:column;justify-content:flex-end;
+}
+.sc-name{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--cream);}
+.sc-tag{
+  display:inline-block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  background:rgba(201,168,76,.2);border:1px solid rgba(201,168,76,.4);color:var(--gold);
+  padding:3px 10px;border-radius:2px;margin-bottom:8px;width:fit-content;
+}
+.sc-desc{font-size:.8rem;color:rgba(253,246,236,.6);margin-top:6px;line-height:1.5;}
+
+/* big card spans 2 rows */
+.showcase-card.big{grid-row:span 2;aspect-ratio:auto;}
+.showcase-card.big .showcase-card-bg{height:100%;font-size:8rem;}
+
+/* ─── GALLERY ROW ─── */
+.gallery-row{
+  display:flex;gap:12px;max-width:1200px;margin:40px auto 0;overflow-x:auto;
+  padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;
+}
+.gallery-pill{
+  flex:0 0 auto;width:200px;height:120px;border-radius:4px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:3rem;
+  border:1px solid rgba(201,168,76,.15);transition:transform .3s;
+}
+.gallery-pill:hover{transform:scale(1.06);}
+.gp1{background:linear-gradient(135deg,#3d1500,#7a3300);}
+.gp2{background:linear-gradient(135deg,#001a3d,#003377);}
+.gp3{background:linear-gradient(135deg,#1a3d00,#337700);}
+.gp4{background:linear-gradient(135deg,#3d001a,#770033);}
+.gp5{background:linear-gradient(135deg,#2d2d00,#5c5c00);}
+.gp6{background:linear-gradient(135deg,#001a1a,#003333);}
+
+/* ─── TESTIMONIALS ─── */
+#testimonials{
+  background:linear-gradient(135deg,rgba(59,31,10,.4) 0%, var(--dark) 100%);
+  text-align:center;position:relative;overflow:hidden;
+}
+.testimonials-track{
+  display:flex;gap:24px;max-width:1200px;margin:60px auto 0;
+  overflow-x:auto;padding-bottom:20px;
+  scrollbar-width:none;scroll-snap-type:x mandatory;
+}
+.testimonials-track::-webkit-scrollbar{display:none;}
+.t-card{
+  flex:0 0 340px;scroll-snap-align:start;
+  padding:36px 32px;border:1px solid rgba(201,168,76,.15);border-radius:4px;
+  background:rgba(201,168,76,.04);text-align:left;
+  position:relative;transition:all .3s;
+}
+.t-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-6px);}
+.t-stars{color:var(--gold);font-size:1rem;letter-spacing:4px;margin-bottom:16px;}
+.t-text{font-size:.95rem;color:rgba(253,246,236,.75);line-height:1.8;font-style:italic;}
+.t-author{display:flex;align-items:center;gap:12px;margin-top:20px;}
+.t-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:var(--dark);font-size:.9rem;
+}
+.t-name{font-weight:600;font-size:.9rem;}
+.t-meta{font-size:.78rem;color:var(--mid);}
+
+/* ─── INFO STRIP ─── */
+#info{background:var(--dark);}
+.info-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:2px;max-width:1200px;margin:0 auto;
+}
+.info-block{
+  padding:40px 32px;background:rgba(201,168,76,.04);
+  border:1px solid rgba(201,168,76,.08);
+  transition:background .3s;
+}
+.info-block:hover{background:rgba(201,168,76,.08);}
+.info-icon{font-size:1.8rem;margin-bottom:16px;display:block;}
+.info-label{font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.info-val{font-size:1rem;color:var(--cream);line-height:1.6;}
+
+/* ─── MAP ─── */
+#location{background:var(--dark);}
+.map-container{
+  border-radius:4px;overflow:hidden;border:1px solid rgba(201,168,76,.2);
+  box-shadow:0 40px 120px rgba(0,0,0,.6);max-width:1200px;margin:48px auto 0;
+  position:relative;
+}
+.map-container iframe{width:100%;height:480px;display:block;filter:grayscale(30%) contrast(1.05);}
+.map-label{
+  position:absolute;top:20px;left:20px;z-index:10;
+  background:rgba(14,10,4,.85);backdrop-filter:blur(12px);
+  border:1px solid rgba(201,168,76,.3);border-radius:4px;
+  padding:12px 20px;
+}
+.map-label-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--cream);}
+.map-label-addr{font-size:.8rem;color:var(--gold);margin-top:2px;}
+
+/* ─── FOOTER ─── */
+footer{
+  background:rgba(59,31,10,.3);border-top:1px solid rgba(201,168,76,.1);
+  padding:60px 5vw 40px;
+}
+.footer-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:60px;
+}
+.footer-brand{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;}
+.footer-brand span{background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.footer-desc{color:rgba(253,246,236,.5);font-size:.9rem;line-height:1.8;margin-top:12px;max-width:300px;}
+.footer-social{display:flex;gap:12px;margin-top:24px;}
+.soc-link{
+  width:40px;height:40px;border:1px solid rgba(201,168,76,.3);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--cream);text-decoration:none;font-size:1rem;transition:all .3s;
+}
+.soc-link:hover{background:var(--gold);color:var(--dark);border-color:var(--gold);}
+.footer-col h4{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:20px;color:var(--cream);}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:10px;}
+.footer-col ul li a{color:rgba(253,246,236,.5);text-decoration:none;font-size:.88rem;transition:color .25s;}
+.footer-col ul li a:hover{color:var(--gold);}
+.footer-bottom{
+  max-width:1200px;margin:40px auto 0;padding-top:24px;
+  border-top:1px solid rgba(201,168,76,.08);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;
+}
+.footer-copy{font-size:.78rem;color:rgba(253,246,236,.3);}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-left.visible{opacity:1;transform:none;}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-right.visible{opacity:1;transform:none;}
+
+/* ─── GRADIENT DECORATIONS ─── */
+.blob{
+  position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px);
+  opacity:.12;animation:blobFloat 15s ease-in-out infinite alternate;
+}
+.blob-1{width:600px;height:600px;background:radial-gradient(var(--gold),transparent);top:-200px;right:-200px;}
+.blob-2{width:400px;height:400px;background:radial-gradient(var(--accent),transparent);bottom:-100px;left:-100px;animation-delay:-7s;}
+@keyframes blobFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,30px) scale(1.1)}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;gap:40px;}
+  .about-visual{max-width:400px;margin:0 auto;}
+  .cards-showcase{grid-template-columns:repeat(2,1fr);}
+  .showcase-card.big{grid-row:auto;}
+  .footer-inner{grid-template-columns:1fr;gap:32px;}
+  .nav-links,.lang-switcher{display:none;}
+  .hamburger{display:flex;}
+}
+@media(max-width:600px){
+  .cards-showcase{grid-template-columns:1fr 1fr;}
+  .adv-grid{grid-template-columns:1fr;}
+  .about-stats{grid-template-columns:1fr 1fr;}
+  .footer-inner{grid-template-columns:1fr;}
+  .hero-title{letter-spacing:-1px;}
+}
+
+/* ─── LANGUAGE CONTENT ─── */
+[data-lang]{display:none;}
+[data-lang].lang-active{display:block;}
+span[data-lang]{display:none;}
+span[data-lang].lang-active{display:inline;}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Wabbles</div>
+  <div class="loader-sub">Crêperie & Café · Praha</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()"><span data-lang="cs" class="lang-active">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a>
+  <a href="#advantages" onclick="closeMobile()"><span data-lang="cs" class="lang-active">Výhody</span><span data-lang="en">Why Us</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a>
+  <a href="#menu" onclick="closeMobile()"><span data-lang="cs" class="lang-active">Menu</span><span data-lang="en">Menu</span><span data-lang="de">Speisekarte</span><span data-lang="ru">Меню</span></a>
+  <a href="#assortment" onclick="closeMobile()"><span data-lang="cs" class="lang-active">Sortiment</span><span data-lang="en">Assortment</span><span data-lang="de">Sortiment</span><span data-lang="ru">Ассортимент</span></a>
+  <a href="#location" onclick="closeMobile()"><span data-lang="cs" class="lang-active">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a>
+  <div class="lang-switcher" style="margin-top:8px;">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Wabbles</a>
+  <ul class="nav-links">
+    <li><a href="#about"><span data-lang="cs" class="lang-active">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a></li>
+    <li><a href="#advantages"><span data-lang="cs" class="lang-active">Výhody</span><span data-lang="en">Why Us</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#assortment"><span data-lang="cs" class="lang-active">Sortiment</span><span data-lang="en">Assortment</span><span data-lang="de">Sortiment</span><span data-lang="ru">Ассортимент</span></a></li>
+    <li><a href="#location"><span data-lang="cs" class="lang-active">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="hero-particles" id="particles"></div>
+  <svg class="waffle-bg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#c9a84c" d="M50,50 L150,50 L150,150 L50,150 Z M60,60 L60,90 M80,60 L80,90 M100,60 L100,90 M120,60 L120,90 M140,60 L140,90 M60,100 L60,140 M80,100 L80,140 M100,100 L100,140 M120,100 L120,140 M140,100 L140,140 M60,60 L140,60 M60,75 L140,75 M60,90 L140,90 M60,110 L140,110 M60,125 L140,125 M60,140 L140,140" stroke="#c9a84c" stroke-width="2" fill="none"/>
+    <circle cx="100" cy="100" r="60" fill="none" stroke="#c9a84c" stroke-width="2"/>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span data-lang="cs" class="lang-active">🧇 Nejlepší vafle v Praze</span>
+      <span data-lang="en">🧇 Best Waffles in Prague</span>
+      <span data-lang="de">🧇 Beste Waffeln in Prag</span>
+      <span data-lang="ru">🧇 Лучшие вафли в Праге</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="line"><span class="word t1">Wab</span><span class="word t1 gradient-word">bles</span></span>
+      <span class="line" style="font-size:.45em;font-weight:400;letter-spacing:.05em;animation-delay:.2s">
+        <span class="word t2">
+          <span data-lang="cs" class="lang-active">Crêperie & Café</span>
+          <span data-lang="en">Crêperie & Café</span>
+          <span data-lang="de">Crêperie & Café</span>
+          <span data-lang="ru">Крепери и Кафе</span>
+        </span>
+      </span>
+    </h1>
+    <p class="hero-sub">
+      <span data-lang="cs" class="lang-active">Autentické vafle, crepe a káva v srdci Starého Města. Kaprova 13/14, Praha 1.</span>
+      <span data-lang="en">Authentic waffles, crepes and coffee in the heart of Old Town. Kaprova 13/14, Prague 1.</span>
+      <span data-lang="de">Authentische Waffeln, Crêpes und Kaffee im Herzen der Altstadt. Kaprova 13/14, Prag 1.</span>
+      <span data-lang="ru">Настоящие вафли, крепы и кофе в самом сердце Старого Места. Kaprova 13/14, Прага 1.</span>
+    </p>
+    <a href="#menu" class="hero-cta">
+      <span data-lang="cs" class="lang-active">Prohlédnout menu</span>
+      <span data-lang="en">Explore Menu</span>
+      <span data-lang="de">Speisekarte</span>
+      <span data-lang="ru">Открыть меню</span>
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-text">scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal-left">
+      <div class="about-card-big">
+        <span class="waffle-icon-big">🧇</span>
+      </div>
+      <div class="about-badge">
+        <span class="badge-num">10+</span>
+        <span class="badge-txt">
+          <span data-lang="cs" class="lang-active">let tradice</span>
+          <span data-lang="en">years of taste</span>
+          <span data-lang="de">Jahre Tradition</span>
+          <span data-lang="ru">лет вкуса</span>
+        </span>
+      </div>
+    </div>
+    <div class="about-text reveal-right">
+      <span class="section-label">
+        <span data-lang="cs" class="lang-active">O nás</span>
+        <span data-lang="en">About Us</span>
+        <span data-lang="de">Über uns</span>
+        <span data-lang="ru">О нас</span>
+      </span>
+      <h2 class="section-title">
+        <span data-lang="cs" class="lang-active">Vafle jsou<br><span class="gradient-text">naše vášeň</span></span>
+        <span data-lang="en">Waffles are<br><span class="gradient-text">our passion</span></span>
+        <span data-lang="de">Waffeln sind<br><span class="gradient-text">unsere Leidenschaft</span></span>
+        <span data-lang="ru">Вафли — это<br><span class="gradient-text">наша страсть</span></span>
+      </h2>
+      <div class="section-divider"></div>
+      <p>
+        <span data-lang="cs" class="lang-active">Wabbles je útulný bistro-crêperie v srdci Prahy, pár kroků od Staroměstského náměstí. Nabízíme pečlivě připravené vafle, crepe a lahodnou kávu každý den od 10:00 do 22:00.</span>
+        <span data-lang="en">Wabbles is a cozy bistro-crêperie in the heart of Prague, just steps from Old Town Square. We offer carefully crafted waffles, crepes and delicious coffee every day from 10 AM to 10 PM.</span>
+        <span data-lang="de">Wabbles ist ein gemütliches Bistro-Crêperie im Herzen von Prag, wenige Schritte vom Altstädter Ring. Wir bieten täglich von 10 bis 22 Uhr sorgfältig zubereitete Waffeln, Crêpes und köstlichen Kaffee an.</span>
+        <span data-lang="ru">Wabbles — уютный бистро-крепери в самом центре Праги, в нескольких шагах от Старомнестской площади. Каждый день с 10:00 до 22:00 мы готовим вафли, крепы и вкусный кофе.</span>
+      </p>
+      <p>
+        <span data-lang="cs" class="lang-active">Naše místo přijímá platební karty včetně American Express a MasterCard. Vítáme vás bez nutnosti rezervace — prostě přijďte!</span>
+        <span data-lang="en">We accept cards including American Express & MasterCard. No reservation needed — just walk in!</span>
+        <span data-lang="de">Wir akzeptieren Karten inkl. American Express & MasterCard. Keine Reservierung nötig — einfach vorbeikommen!</span>
+        <span data-lang="ru">Принимаем карты включая American Express и MasterCard. Резервация не нужна — просто приходите!</span>
+      </p>
+      <div class="about-stats">
+        <div class="stat-box reveal"><div class="stat-num">7</div><div class="stat-label">days/week</div></div>
+        <div class="stat-box reveal"><div class="stat-num">⭐5.0</div><div class="stat-label">Rating</div></div>
+        <div class="stat-box reveal"><div class="stat-num">10–22</div><div class="stat-label">Open hours</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div style="max-width:1200px;margin:0 auto;">
+    <span class="section-label reveal">
+      <span data-lang="cs" class="lang-active">Proč si vybrat nás</span>
+      <span data-lang="en">Why Choose Us</span>
+      <span data-lang="de">Warum wir</span>
+      <span data-lang="ru">Наши преимущества</span>
+    </span>
+    <h2 class="section-title reveal">
+      <span data-lang="cs" class="lang-active">Co nás dělá <span class="gradient-text">výjimečnými</span></span>
+      <span data-lang="en">What makes us <span class="gradient-text">special</span></span>
+      <span data-lang="de">Was uns <span class="gradient-text">besonders</span> macht</span>
+      <span data-lang="ru">Что делает нас <span class="gradient-text">особенными</span></span>
+    </h2>
+    <div class="adv-grid">
+      <div class="adv-card reveal">
+        <span class="adv-num">01</span>
+        <span class="adv-icon">📍</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Ideální poloha</span>
+          <span data-lang="en">Perfect Location</span>
+          <span data-lang="de">Ideale Lage</span>
+          <span data-lang="ru">Идеальное место</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Nacházíme se na Kaprova 13/14, pár kroků od Staroměstského náměstí a KFC Kaprova. Snadno dostupné z celé Prahy.</span>
+          <span data-lang="en">Located at Kaprova 13/14, steps from Old Town Square. Easily accessible from all of Prague.</span>
+          <span data-lang="de">Kaprova 13/14, wenige Schritte vom Altstädter Ring. Leicht erreichbar aus ganz Prag.</span>
+          <span data-lang="ru">Kaprova 13/14, в нескольких шагах от Старомнестской площади. Легко добраться из любой точки Праги.</span>
+        </p>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-num">02</span>
+        <span class="adv-icon">🧇</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Čerstvé suroviny</span>
+          <span data-lang="en">Fresh Ingredients</span>
+          <span data-lang="de">Frische Zutaten</span>
+          <span data-lang="ru">Свежие продукты</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Každá vafle a každý crepe se připravuje čerstvě na místě z kvalitních surovin. Žádné kompromisy v chuti ani kvalitě.</span>
+          <span data-lang="en">Every waffle and crepe is freshly made on-site from quality ingredients. No compromises on taste or quality.</span>
+          <span data-lang="de">Jede Waffel und jeder Crêpe wird frisch vor Ort aus hochwertigen Zutaten zubereitet.</span>
+          <span data-lang="ru">Каждая вафля и каждый креп готовится свежим на месте из качественных продуктов.</span>
+        </p>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-num">03</span>
+        <span class="adv-icon">☕</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Výjimečná káva</span>
+          <span data-lang="en">Exceptional Coffee</span>
+          <span data-lang="de">Außergewöhnlicher Kaffee</span>
+          <span data-lang="ru">Исключительный кофе</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Kvalitní espresso, lattes, cappuccino a speciality — dokonalý doprovod k vašim vaflím.</span>
+          <span data-lang="en">Quality espresso, lattes, cappuccinos and specialties — the perfect companion to your waffles.</span>
+          <span data-lang="de">Qualitäts-Espresso, Lattes, Cappuccinos und Spezialitäten — der perfekte Begleiter zu Ihren Waffeln.</span>
+          <span data-lang="ru">Качественный эспрессо, латте, капучино и специалтти — идеальное дополнение к вафлям.</span>
+        </p>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-num">04</span>
+        <span class="adv-icon">🌟</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Hodnocení 5 hvězdiček</span>
+          <span data-lang="en">5-Star Rated</span>
+          <span data-lang="de">5-Sterne-Bewertung</span>
+          <span data-lang="ru">Рейтинг 5 звёзд</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Naši hosté nás milují! Maximální hodnocení a nadšené recenze od turistů i místních.</span>
+          <span data-lang="en">Our guests love us! Top ratings and enthusiastic reviews from tourists and locals alike.</span>
+          <span data-lang="de">Unsere Gäste lieben uns! Höchstbewertungen und begeisterte Rezensionen von Touristen und Einheimischen.</span>
+          <span data-lang="ru">Наши гости нас обожают! Максимальные оценки и восторженные отзывы от туристов и местных.</span>
+        </p>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-num">05</span>
+        <span class="adv-icon">💳</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Platba kartou</span>
+          <span data-lang="en">Card Payments</span>
+          <span data-lang="de">Kartenzahlung</span>
+          <span data-lang="ru">Оплата картой</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Přijímáme American Express, MasterCard a další. Platba snadno a bezpečně.</span>
+          <span data-lang="en">We accept American Express, MasterCard and more. Easy and secure payment.</span>
+          <span data-lang="de">Wir akzeptieren American Express, MasterCard und mehr. Einfache und sichere Zahlung.</span>
+          <span data-lang="ru">Принимаем American Express, MasterCard и другие. Удобная и безопасная оплата.</span>
+        </p>
+      </div>
+      <div class="adv-card reveal">
+        <span class="adv-num">06</span>
+        <span class="adv-icon">🕙</span>
+        <div class="adv-title">
+          <span data-lang="cs" class="lang-active">Otevřeno každý den</span>
+          <span data-lang="en">Open Every Day</span>
+          <span data-lang="de">Täglich geöffnet</span>
+          <span data-lang="ru">Открыто каждый день</span>
+        </div>
+        <p class="adv-desc">
+          <span data-lang="cs" class="lang-active">Pondělí až neděle 10:00–22:00. Snídaně, oběd i dezert — vždy tu pro vás jsme.</span>
+          <span data-lang="en">Monday to Sunday 10 AM – 10 PM. Breakfast, lunch and dessert — always here for you.</span>
+          <span data-lang="de">Montag bis Sonntag 10–22 Uhr. Frühstück, Mittagessen und Dessert — immer für Sie da.</span>
+          <span data-lang="ru">Понедельник – воскресенье 10:00–22:00. Завтрак, обед и десерт — всегда для вас.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="blob blob-1" style="opacity:.07;top:0;right:0;"></div>
+  <div style="max-width:1200px;margin:0 auto;">
+    <span class="section-label reveal">Menu</span>
+    <h2 class="section-title reveal">
+      <span data-lang="cs" class="lang-active"><span class="gradient-text">Náš</span> jídelní lístek</span>
+      <span data-lang="en">Our <span class="gradient-text">Menu</span></span>
+      <span data-lang="de">Unsere <span class="gradient-text">Speisekarte</span></span>
+      <span data-lang="ru">Наше <span class="gradient-text">меню</span></span>
+    </h2>
+    <div class="section-divider reveal"></div>
+
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" onclick="switchTab('sweet')">
+        <span data-lang="cs" class="lang-active">🍓 Sladké vafle</span>
+        <span data-lang="en">🍓 Sweet Waffles</span>
+        <span data-lang="de">🍓 Süße Waffeln</span>
+        <span data-lang="ru">🍓 Сладкие вафли</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('savory')">
+        <span data-lang="cs" class="lang-active">🧀 Slané vafle</span>
+        <span data-lang="en">🧀 Savory Waffles</span>
+        <span data-lang="de">🧀 Herzhafte Waffeln</span>
+        <span data-lang="ru">🧀 Солёные вафли</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('crepes')">
+        <span data-lang="cs" class="lang-active">🥞 Crepe</span>
+        <span data-lang="en">🥞 Crepes</span>
+        <span data-lang="de">🥞 Crêpes</span>
+        <span data-lang="ru">🥞 Крепы</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('drinks')">
+        <span data-lang="cs" class="lang-active">☕ Nápoje</span>
+        <span data-lang="en">☕ Drinks</span>
+        <span data-lang="de">☕ Getränke</span>
+        <span data-lang="ru">☕ Напитки</span>
+      </button>
+    </div>
+
+    <div class="tab-content active" id="tab-sweet">
+      <div class="menu-grid">
+        <div class="menu-item reveal"><div class="menu-item-icon">🍓</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Lesní plody</span><span data-lang="en">Forest Berries</span><span data-lang="de">Waldbeeren</span><span data-lang="ru">Лесные ягоды</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Čerstvé lesní ovoce, šlehačka, javorový sirup</span><span data-lang="en">Fresh forest fruits, whipped cream, maple syrup</span><span data-lang="de">Frische Waldfrüchte, Schlagsahne, Ahornsirup</span><span data-lang="ru">Свежие лесные ягоды, взбитые сливки, кленовый сироп</span></div><div class="menu-item-price">189 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍫</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Čokoládová</span><span data-lang="en">Chocolate Dream</span><span data-lang="de">Schokoladentraum</span><span data-lang="ru">Шоколадная мечта</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Belgická čokoláda, lískový oříšek, vanilková zmrzlina</span><span data-lang="en">Belgian chocolate, hazelnut, vanilla ice cream</span><span data-lang="de">Belgische Schokolade, Haselnuss, Vanilleeis</span><span data-lang="ru">Бельгийский шоколад, фундук, ванильное мороженое</span></div><div class="menu-item-price">199 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍌</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Banán & Karamel</span><span data-lang="en">Banana & Caramel</span><span data-lang="de">Banane & Karamell</span><span data-lang="ru">Банан и Карамель</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Čerstvý banán, domácí karamel, ořechy, šlehačka</span><span data-lang="en">Fresh banana, homemade caramel, nuts, whipped cream</span><span data-lang="de">Frische Banane, hausgemachtes Karamell, Nüsse, Schlagsahne</span><span data-lang="ru">Свежий банан, домашняя карамель, орехи, взбитые сливки</span></div><div class="menu-item-price">179 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍎</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Jablko & Skořice</span><span data-lang="en">Apple & Cinnamon</span><span data-lang="de">Apfel & Zimt</span><span data-lang="ru">Яблоко и корица</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Pečené jablko, skořice, med, mascarpone</span><span data-lang="en">Baked apple, cinnamon, honey, mascarpone</span><span data-lang="de">Gebackener Apfel, Zimt, Honig, Mascarpone</span><span data-lang="ru">Запечённое яблоко, корица, мёд, маскарпоне</span></div><div class="menu-item-price">169 Kč</div></div></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-savory">
+      <div class="menu-grid">
+        <div class="menu-item reveal"><div class="menu-item-icon">🧀</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Sýr & Šunka</span><span data-lang="en">Cheese & Ham</span><span data-lang="de">Käse & Schinken</span><span data-lang="ru">Сыр и Ветчина</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Čerstvý sýr, prosciutto, rajče, bazalka</span><span data-lang="en">Fresh cheese, prosciutto, tomato, basil</span><span data-lang="de">Frischer Käse, Prosciutto, Tomate, Basilikum</span><span data-lang="ru">Свежий сыр, прошутто, помидор, базилик</span></div><div class="menu-item-price">209 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🥑</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Avokádo & Vejce</span><span data-lang="en">Avocado & Egg</span><span data-lang="de">Avocado & Ei</span><span data-lang="ru">Авокадо и Яйцо</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Čerstvé avokádo, vajíčko, chilli, limetka</span><span data-lang="en">Fresh avocado, egg, chilli, lime</span><span data-lang="de">Frische Avocado, Ei, Chili, Limette</span><span data-lang="ru">Свежее авокадо, яйцо, чили, лайм</span></div><div class="menu-item-price">219 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🐟</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Losos & Cream Cheese</span><span data-lang="en">Salmon & Cream Cheese</span><span data-lang="de">Lachs & Frischkäse</span><span data-lang="ru">Лосось и Крем-сыр</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Uzený losos, cream cheese, kapary, čerstvý kopr</span><span data-lang="en">Smoked salmon, cream cheese, capers, fresh dill</span><span data-lang="de">Räucherlachs, Frischkäse, Kapern, frischer Dill</span><span data-lang="ru">Копчёный лосось, крем-сыр, каперсы, свежий укроп</span></div><div class="menu-item-price">239 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍄</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Houby & Špenát</span><span data-lang="en">Mushroom & Spinach</span><span data-lang="de">Pilze & Spinat</span><span data-lang="ru">Грибы и Шпинат</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Restované houby, čerstvý špenát, parmazán, česnek</span><span data-lang="en">Sautéed mushrooms, fresh spinach, parmesan, garlic</span><span data-lang="de">Sautierte Pilze, frischer Spinat, Parmesan, Knoblauch</span><span data-lang="ru">Обжаренные грибы, свежий шпинат, пармезан, чеснок</span></div><div class="menu-item-price">199 Kč</div></div></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-crepes">
+      <div class="menu-grid">
+        <div class="menu-item reveal"><div class="menu-item-icon">🥞</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Klasický crepe</span><span data-lang="en">Classic Crepe</span><span data-lang="de">Klassischer Crêpe</span><span data-lang="ru">Классический крепе</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Máslo, cukr, citronová šťáva — jednoduše dokonalé</span><span data-lang="en">Butter, sugar, lemon juice — simply perfect</span><span data-lang="de">Butter, Zucker, Zitronensaft — einfach perfekt</span><span data-lang="ru">Масло, сахар, лимонный сок — просто идеально</span></div><div class="menu-item-price">129 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍮</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Nutella & Banán</span><span data-lang="en">Nutella & Banana</span><span data-lang="de">Nutella & Banane</span><span data-lang="ru">Нутелла и Банан</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Nutella, čerstvý banán, mandle, šlehačka</span><span data-lang="en">Nutella, fresh banana, almonds, whipped cream</span><span data-lang="de">Nutella, frische Banane, Mandeln, Schlagsahne</span><span data-lang="ru">Нутелла, свежий банан, миндаль, взбитые сливки</span></div><div class="menu-item-price">159 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🧀</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Slaný crepe</span><span data-lang="en">Savory Crepe</span><span data-lang="de">Herzafter Crêpe</span><span data-lang="ru">Солёный крепе</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Sýr, šunka, vejce — skvělá snídaně</span><span data-lang="en">Cheese, ham, egg — a great breakfast</span><span data-lang="de">Käse, Schinken, Ei — ein tolles Frühstück</span><span data-lang="ru">Сыр, ветчина, яйцо — отличный завтрак</span></div><div class="menu-item-price">169 Kč</div></div></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-drinks">
+      <div class="menu-grid">
+        <div class="menu-item reveal"><div class="menu-item-icon">☕</div><div><div class="menu-item-name">Espresso</div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Výběrová arabica, intenzivní chuť</span><span data-lang="en">Specialty arabica, intense flavor</span><span data-lang="de">Specialty-Arabica, intensiver Geschmack</span><span data-lang="ru">Спешелти арабика, насыщенный вкус</span></div><div class="menu-item-price">65 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🥛</div><div><div class="menu-item-name">Cappuccino</div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Espresso, mléko, hustá pěna</span><span data-lang="en">Espresso, milk, thick foam</span><span data-lang="de">Espresso, Milch, dicker Schaum</span><span data-lang="ru">Эспрессо, молоко, густая пенка</span></div><div class="menu-item-price">85 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🍵</div><div><div class="menu-item-name">Chai Latte</div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Čaj, koření, mléko, skořice — zahřejte se!</span><span data-lang="en">Tea, spices, milk, cinnamon — warm up!</span><span data-lang="de">Tee, Gewürze, Milch, Zimt — wärmen Sie sich!</span><span data-lang="ru">Чай, специи, молоко, корица — согрейтесь!</span></div><div class="menu-item-price">95 Kč</div></div></div>
+        <div class="menu-item reveal"><div class="menu-item-icon">🧃</div><div><div class="menu-item-name"><span data-lang="cs" class="lang-active">Čerstvý džus</span><span data-lang="en">Fresh Juice</span><span data-lang="de">Frischer Saft</span><span data-lang="ru">Свежий сок</span></div><div class="menu-item-desc"><span data-lang="cs" class="lang-active">Pomerančový, jablečný nebo mrkvový</span><span data-lang="en">Orange, apple or carrot</span><span data-lang="de">Orange, Apfel oder Karotte</span><span data-lang="ru">Апельсиновый, яблочный или морковный</span></div><div class="menu-item-price">89 Kč</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSORTMENT -->
+<section id="assortment">
+  <div class="assort-header reveal">
+    <span class="section-label">
+      <span data-lang="cs" class="lang-active">Sortiment</span>
+      <span data-lang="en">Assortment</span>
+      <span data-lang="de">Sortiment</span>
+      <span data-lang="ru">Ассортимент</span>
+    </span>
+    <h2 class="section-title">
+      <span data-lang="cs" class="lang-active">Vyberte si <span class="gradient-text">svou oblíbenou</span></span>
+      <span data-lang="en">Choose your <span class="gradient-text">favourite</span></span>
+      <span data-lang="de">Wählen Sie Ihren <span class="gradient-text">Liebling</span></span>
+      <span data-lang="ru">Выбирайте <span class="gradient-text">свою любимую</span></span>
+    </h2>
+  </div>
+  <div class="cards-showcase" style="max-width:1200px;margin:0 auto;">
+    <div class="showcase-card big reveal">
+      <div class="showcase-card-bg sc1">🧇</div>
+      <div class="showcase-overlay">
+        <span class="sc-tag">
+          <span data-lang="cs" class="lang-active">Bestseller</span>
+          <span data-lang="en">Bestseller</span>
+          <span data-lang="de">Bestseller</span>
+          <span data-lang="ru">Хит продаж</span>
+        </span>
+        <div class="sc-name">
+          <span data-lang="cs" class="lang-active">Belgická vafle</span>
+          <span data-lang="en">Belgian Waffle</span>
+          <span data-lang="de">Belgische Waffel</span>
+          <span data-lang="ru">Бельгийская вафля</span>
+        </div>
+        <div class="sc-desc">
+          <span data-lang="cs" class="lang-active">Křupavá zvenku, nadýchaná uvnitř</span>
+          <span data-lang="en">Crispy outside, fluffy inside</span>
+          <span data-lang="de">Außen knusprig, innen fluffig</span>
+          <span data-lang="ru">Хрустящая снаружи, воздушная внутри</span>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-card reveal">
+      <div class="showcase-card-bg sc2">☕</div>
+      <div class="showcase-overlay">
+        <span class="sc-tag">Coffee</span>
+        <div class="sc-name">
+          <span data-lang="cs" class="lang-active">Specialty káva</span>
+          <span data-lang="en">Specialty Coffee</span>
+          <span data-lang="de">Specialty Kaffee</span>
+          <span data-lang="ru">Спешелти кофе</span>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-card reveal">
+      <div class="showcase-card-bg sc3">🥞</div>
+      <div class="showcase-overlay">
+        <span class="sc-tag">Crêpe</span>
+        <div class="sc-name">
+          <span data-lang="cs" class="lang-active">Francouzský crepe</span>
+          <span data-lang="en">French Crêpe</span>
+          <span data-lang="de">Französischer Crêpe</span>
+          <span data-lang="ru">Французский крепе</span>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-card reveal">
+      <div class="showcase-card-bg sc4">🍓</div>
+      <div class="showcase-overlay">
+        <span class="sc-tag">
+          <span data-lang="cs" class="lang-active">Sezonní</span>
+          <span data-lang="en">Seasonal</span>
+          <span data-lang="de">Saisonal</span>
+          <span data-lang="ru">Сезонное</span>
+        </span>
+        <div class="sc-name">
+          <span data-lang="cs" class="lang-active">Sezonní nabídka</span>
+          <span data-lang="en">Seasonal Special</span>
+          <span data-lang="de">Saisonangebot</span>
+          <span data-lang="ru">Сезонное предложение</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-row">
+    <div class="gallery-pill gp1">🧇</div>
+    <div class="gallery-pill gp2">☕</div>
+    <div class="gallery-pill gp3">🥞</div>
+    <div class="gallery-pill gp4">🍓</div>
+    <div class="gallery-pill gp5">🍫</div>
+    <div class="gallery-pill gp6">🥑</div>
+    <div class="gallery-pill gp1">🍌</div>
+    <div class="gallery-pill gp2">🍵</div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="blob blob-1" style="opacity:.06;"></div>
+  <span class="section-label reveal">
+    <span data-lang="cs" class="lang-active">Recenze</span>
+    <span data-lang="en">Reviews</span>
+    <span data-lang="de">Bewertungen</span>
+    <span data-lang="ru">Отзывы</span>
+  </span>
+  <h2 class="section-title reveal">
+    <span data-lang="cs" class="lang-active">Co říkají <span class="gradient-text">naši hosté</span></span>
+    <span data-lang="en">What our <span class="gradient-text">guests say</span></span>
+    <span data-lang="de">Was unsere <span class="gradient-text">Gäste sagen</span></span>
+    <span data-lang="ru">Что говорят <span class="gradient-text">наши гости</span></span>
+  </h2>
+  <div class="testimonials-track">
+    <div class="t-card reveal"><div class="t-stars">★★★★★</div><p class="t-text"><span data-lang="cs" class="lang-active">"Malý, ale skvělý bistro blízko Starého Města. Vafle jsou naprosto úžasné, nejlepší jaké jsem kdy měl v Praze!"</span><span data-lang="en">"Small simple bistro close to Old Town square but it offers totally great waffles. The best I've ever had in Prague!"</span><span data-lang="de">"Kleines, aber feines Bistro nahe der Altstadt. Die Waffeln sind einfach großartig, die besten die ich je in Prag hatte!"</span><span data-lang="ru">"Небольшое уютное бистро рядом со Старым городом, но с потрясающими вафлями. Лучшие в Праге!"</span></p><div class="t-author"><div class="t-avatar">JN</div><div><div class="t-name">Jan N.</div><div class="t-meta">Praha · Google ★5.0</div></div></div></div>
+    <div class="t-card reveal"><div class="t-stars">★★★★★</div><p class="t-text"><span data-lang="cs" class="lang-active">"Absolutní poklad! Měli by to určitě být jednou z vašich zastávek při návštěvě Prahy. Výborná káva i vafle."</span><span data-lang="en">"An absolute gem and should definitely be one of your stops when visiting Prague. Excellent coffee and waffles."</span><span data-lang="de">"Ein absolutes Juwel! Sollte definitiv eine Ihrer Stopps bei einem Besuch in Prag sein. Ausgezeichneter Kaffee und Waffeln."</span><span data-lang="ru">"Абсолютная находка! Обязательно посетите во время визита в Прагу. Отличный кофе и вафли."</span></p><div class="t-author"><div class="t-avatar">MK</div><div><div class="t-name">Maria K.</div><div class="t-meta">Vienna · TripAdvisor</div></div></div></div>
+    <div class="t-card reveal"><div class="t-stars">★★★★★</div><p class="t-text"><span data-lang="cs" class="lang-active">"Každé ráno jsme sem chodili po celý náš pobyt. Přátelský personál, lahodné vafle a perfektní káva."</span><span data-lang="en">"We went back every morning of our stay. Friendly staff, delicious waffles and perfect coffee."</span><span data-lang="de">"Wir kamen jeden Morgen unseres Aufenthalts wieder. Freundliches Personal, köstliche Waffeln und perfekter Kaffee."</span><span data-lang="ru">"Мы возвращались каждое утро за весь наш визит. Дружелюбный персонал, вкусные вафли и отличный кофе."</span></p><div class="t-author"><div class="t-avatar">SB</div><div><div class="t-name">Sarah B.</div><div class="t-meta">London · Google</div></div></div></div>
+    <div class="t-card reveal"><div class="t-stars">★★★★★</div><p class="t-text"><span data-lang="cs" class="lang-active">"Čerstvě připravené, bohaté porce. Vyzkoušeli jsme pět různých druhů za dva dny — všechny byly fantastické!"</span><span data-lang="en">"Freshly made, generous portions. We tried five different kinds over two days — all were fantastic!"</span><span data-lang="de">"Frisch zubereitet, großzügige Portionen. Wir probierten über zwei Tage fünf verschiedene Sorten — alle waren fantastisch!"</span><span data-lang="ru">"Свежеприготовленные, щедрые порции. За два дня попробовали пять видов — все фантастические!"</span></p><div class="t-author"><div class="t-avatar">TM</div><div><div class="t-name">Thomas M.</div><div class="t-meta">Berlin · TripAdvisor</div></div></div></div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section id="info">
+  <div style="max-width:1200px;margin:0 auto 60px;">
+    <span class="section-label reveal">
+      <span data-lang="cs" class="lang-active">Praktické informace</span>
+      <span data-lang="en">Practical Info</span>
+      <span data-lang="de">Praktische Informationen</span>
+      <span data-lang="ru">Практическая информация</span>
+    </span>
+    <h2 class="section-title reveal">
+      <span data-lang="cs" class="lang-active">Vše co <span class="gradient-text">potřebujete vědět</span></span>
+      <span data-lang="en">Everything you <span class="gradient-text">need to know</span></span>
+      <span data-lang="de">Alles was Sie <span class="gradient-text">wissen müssen</span></span>
+      <span data-lang="ru">Всё что вам <span class="gradient-text">нужно знать</span></span>
+    </h2>
+  </div>
+  <div class="info-grid">
+    <div class="info-block reveal">
+      <span class="info-icon">📍</span>
+      <div class="info-label">
+        <span data-lang="cs" class="lang-active">Adresa</span><span data-lang="en">Address</span><span data-lang="de">Adresse</span><span data-lang="ru">Адрес</span>
+      </div>
+      <div class="info-val">Kaprova 13/14<br>110 00 Praha 1<br>Staré Město</div>
+    </div>
+    <div class="info-block reveal">
+      <span class="info-icon">🕙</span>
+      <div class="info-label">
+        <span data-lang="cs" class="lang-active">Otevírací doba</span><span data-lang="en">Opening Hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Режим работы</span>
+      </div>
+      <div class="info-val">
+        <span data-lang="cs" class="lang-active">Po–Ne: 10:00–22:00</span>
+        <span data-lang="en">Mon–Sun: 10:00–22:00</span>
+        <span data-lang="de">Mo–So: 10:00–22:00</span>
+        <span data-lang="ru">Пн–Вс: 10:00–22:00</span>
+      </div>
+    </div>
+    <div class="info-block reveal">
+      <span class="info-icon">📞</span>
+      <div class="info-label">
+        <span data-lang="cs" class="lang-active">Telefon</span><span data-lang="en">Phone</span><span data-lang="de">Telefon</span><span data-lang="ru">Телефон</span>
+      </div>
+      <div class="info-val"><a href="tel:+420604794050" style="color:var(--gold);text-decoration:none;">+420 604 794 050</a></div>
+    </div>
+    <div class="info-block reveal">
+      <span class="info-icon">📱</span>
+      <div class="info-label">Instagram</div>
+      <div class="info-val"><a href="https://instagram.com/wabbles_europe" target="_blank" style="color:var(--gold);text-decoration:none;">@wabbles_europe</a></div>
+    </div>
+    <div class="info-block reveal">
+      <span class="info-icon">💳</span>
+      <div class="info-label">
+        <span data-lang="cs" class="lang-active">Platba</span><span data-lang="en">Payment</span><span data-lang="de">Zahlung</span><span data-lang="ru">Оплата</span>
+      </div>
+      <div class="info-val">
+        <span data-lang="cs" class="lang-active">Karty přijímáme<br>AmEx · MasterCard</span>
+        <span data-lang="en">Cards accepted<br>AmEx · MasterCard</span>
+        <span data-lang="de">Karten akzeptiert<br>AmEx · MasterCard</span>
+        <span data-lang="ru">Карты принимаем<br>AmEx · MasterCard</span>
+      </div>
+    </div>
+    <div class="info-block reveal">
+      <span class="info-icon">📅</span>
+      <div class="info-label">
+        <span data-lang="cs" class="lang-active">Rezervace</span><span data-lang="en">Reservation</span><span data-lang="de">Reservierung</span><span data-lang="ru">Резервация</span>
+      </div>
+      <div class="info-val">
+        <span data-lang="cs" class="lang-active">Bez rezervace — přijďte jen tak!</span>
+        <span data-lang="en">No reservation needed — just walk in!</span>
+        <span data-lang="de">Keine Reservierung nötig!</span>
+        <span data-lang="ru">Резервация не нужна — просто приходите!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="location" style="padding-top:0;">
+  <div style="max-width:1200px;margin:0 auto 48px;padding:0 0;">
+    <span class="section-label reveal">
+      <span data-lang="cs" class="lang-active">Kde nás najdete</span>
+      <span data-lang="en">Find Us</span>
+      <span data-lang="de">Wo Sie uns finden</span>
+      <span data-lang="ru">Как нас найти</span>
+    </span>
+    <h2 class="section-title reveal">
+      <span data-lang="cs" class="lang-active">Jsme v <span class="gradient-text">srdci Prahy</span></span>
+      <span data-lang="en">We're in the <span class="gradient-text">heart of Prague</span></span>
+      <span data-lang="de">Wir sind im <span class="gradient-text">Herzen Prags</span></span>
+      <span data-lang="ru">Мы в <span class="gradient-text">сердце Праги</span></span>
+    </h2>
+  </div>
+  <div class="map-container reveal" style="max-width:1200px;margin:0 auto;">
+    <div class="map-label">
+      <div class="map-label-name">🧇 Wabbles</div>
+      <div class="map-label-addr">Kaprova 13/14, Praha 1</div>
+    </div>
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.1!2d14.4186888!3d50.0880654!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95a9ee821587%3A0xf7495be635a920c6!2sWabbles!5e0!3m2!1scs!2scz!4v1234567890"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Wabbles map">
+    </iframe>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand"><span>Wabbles</span></div>
+      <p class="footer-desc">
+        <span data-lang="cs" class="lang-active">Crêperie & Café v srdci Prahy. Čerstvé vafle, crepe a výjimečná káva každý den.</span>
+        <span data-lang="en">Crêperie & Café in the heart of Prague. Fresh waffles, crepes and exceptional coffee every day.</span>
+        <span data-lang="de">Crêperie & Café im Herzen Prags. Frische Waffeln, Crêpes und außergewöhnlicher Kaffee jeden Tag.</span>
+        <span data-lang="ru">Крепери и кафе в самом сердце Праги. Свежие вафли, крепы и превосходный кофе каждый день.</span>
+      </p>
+      <div class="footer-social">
+        <a href="https://instagram.com/wabbles_europe" target="_blank" class="soc-link">📸</a>
+        <a href="tel:+420604794050" class="soc-link">📞</a>
+        <a href="https://maps.google.com/?q=Wabbles+Prague" target="_blank" class="soc-link">🗺️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="#menu"><span data-lang="cs" class="lang-active">Sladké vafle</span><span data-lang="en">Sweet Waffles</span><span data-lang="de">Süße Waffeln</span><span data-lang="ru">Сладкие вафли</span></a></li>
+        <li><a href="#menu"><span data-lang="cs" class="lang-active">Slané vafle</span><span data-lang="en">Savory Waffles</span><span data-lang="de">Herzhafte Waffeln</span><span data-lang="ru">Солёные вафли</span></a></li>
+        <li><a href="#menu">Crepe</a></li>
+        <li><a href="#menu"><span data-lang="cs" class="lang-active">Nápoje</span><span data-lang="en">Drinks</span><span data-lang="de">Getränke</span><span data-lang="ru">Напитки</span></a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4><span data-lang="cs" class="lang-active">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></h4>
+      <ul>
+        <li><a href="tel:+420604794050">+420 604 794 050</a></li>
+        <li><a href="https://instagram.com/wabbles_europe" target="_blank">@wabbles_europe</a></li>
+        <li><a href="#location">Kaprova 13/14, Praha</a></li>
+        <li><a href="#info">10:00–22:00</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Wabbles. Kaprova 13/14, 110 00 Praha 1.</div>
+    <div class="footer-copy">Made with 🧇 in Praha</div>
+  </div>
+</footer>
+
+<script>
+// ─── LOADER ───
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    document.body.style.overflow='auto';
+  },2800);
+});
+document.body.style.overflow='hidden';
+
+// ─── CURSOR ───
+const cur=document.getElementById('cursor');
+const fol=document.getElementById('cursorFollower');
+let mx=0,my=0,fx=0,fy=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function animFol(){
+  fx+=(mx-fx)*.15;fy+=(my-fy)*.15;
+  fol.style.left=fx+'px';fol.style.top=fy+'px';
+  requestAnimationFrame(animFol);
+}animFol();
+document.querySelectorAll('a,button,.adv-card,.menu-item,.showcase-card,.t-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';fol.style.width='60px';fol.style.height='60px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';fol.style.width='40px';fol.style.height='40px';});
+});
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ─── PARTICLES ───
+const container=document.getElementById('particles');
+for(let i=0;i<30;i++){
+  const p=document.createElement('div');p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*10}s;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;opacity:${0.2+Math.random()*0.6}`;
+  container.appendChild(p);
+}
+
+// ─── SCROLL REVEAL ───
+const revealEls=document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.12});
+revealEls.forEach(el=>io.observe(el));
+
+// ─── TABS ───
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── LANGUAGE ───
+let currentLang='cs';
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.classList.toggle('lang-active',el.getAttribute('data-lang')===lang);
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.classList.toggle('active',btn.textContent.trim().toLowerCase()===lang);
+  });
+  document.documentElement.lang=lang;
+}
+
+// ─── MOBILE MENU ───
+function toggleMobile(){
+  const hb=document.getElementById('hamburger');
+  const mm=document.getElementById('mobileMenu');
+  hb.classList.toggle('open');
+  mm.classList.toggle('open');
+}
+function closeMobile(){
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ─── SMOOTH SCROLL for all anchor links ───
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+
+// ─── TILT EFFECT ON CARDS ───
+document.querySelectorAll('.adv-card,.showcase-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(800px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-8px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+</script>
+</body>
+</html>
